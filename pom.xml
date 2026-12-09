@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lab 10 root pom: only groups the 7 Spring Boot apps so IntelliJ opens them all at once
+  (File > Open > this folder) and "mvn package" here builds every app.
+  Each app keeps its own pom.xml with spring-boot-starter-parent.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.site</groupId>
+    <artifactId>lab10</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>lab10</name>
+    <description>Lab 10 - Config Server (Git), Eureka, API Gateway, AI Q&amp;A with Ollama</description>
+
+    <modules>
+        <module>config_server</module>
+        <module>eureka_server</module>
+        <module>api_gateway</module>
+        <module>customer_service</module>
+        <module>order_service</module>
+        <module>product_service</module>
+        <module>ai_service</module>
+    </modules>
+</project>

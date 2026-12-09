@@ -1,0 +1,37 @@
+# API Gateway: the ONE entry point. Postman only calls http://localhost:8080
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # lb://<name> = ask Eureka where <name> is running, then forward the request there
+            - id: customer-service
+              uri: lb://customer-service
+              predicates:
+                - Path=/api/customers/**
+
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/orders/**
+
+            - id: product-service
+              uri: lb://product-service
+              predicates:
+                - Path=/api/products/**
+
+            - id: ai-service
+              uri: lb://ai-service
+              predicates:
+                - Path=/api/ai/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/gateway/routes lists the routes above
+        include: health,info,refresh,gateway

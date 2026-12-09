@@ -1,0 +1,8 @@
+# Only the name and where the Config Server is.
+# Port and MongoDB settings come from Git: config-repo/order-service.yml
+# (the name must use "-", not "_", so Eureka and the gateway can use it as a host name)
+spring:
+  application:
+    name: order-service
+  config:
+    import: "configserver:http://localhost:8888"

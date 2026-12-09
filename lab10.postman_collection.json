@@ -1,0 +1,425 @@
+{
+  "info": {
+    "name": "Lab 10 - Config Server, Eureka, API Gateway, AI Q&A (Ollama)",
+    "description": "Every service request goes through the API Gateway ({{gateway}} = http://localhost:8080), never straight to a service port. Folder 0 checks the Config Server, Eureka and the gateway routes. In folder 1, run 'Save customer' first: it stores the new id in {{customerId}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "configServer",
+      "value": "http://localhost:8888"
+    },
+    {
+      "key": "eureka",
+      "value": "http://localhost:8761"
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Infrastructure (Config Server 8888, Eureka 8761, Gateway 8080)",
+      "item": [
+        {
+          "name": "Config Server - customer-service config from Git",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{configServer}}/customer-service/default"
+          }
+        },
+        {
+          "name": "Config Server - ai-service config from Git",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{configServer}}/ai-service/default"
+          }
+        },
+        {
+          "name": "Config Server - api-gateway routes from Git",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{configServer}}/api-gateway/default"
+          }
+        },
+        {
+          "name": "Eureka - registered services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{eureka}}/eureka/apps"
+          }
+        },
+        {
+          "name": "Gateway - loaded routes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/actuator/gateway/routes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Customer Service via Gateway (MySQL)",
+      "item": [
+        {
+          "name": "Save customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Abebe Kebede\",\n    \"email\": \"abebe@gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"customerId\", body.id);",
+                  "console.log(\"Saved customerId = \" + body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/customers"
+          }
+        },
+        {
+          "name": "Get customer by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/customers/{{customerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Order Service via Gateway (MongoDB)",
+      "item": [
+        {
+          "name": "Save order 1 (Laptop)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": {{customerId}},\n    \"productName\": \"Laptop\",\n    \"quantity\": 1,\n    \"price\": 55000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Save order 2 (Samsung)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": {{customerId}},\n    \"productName\": \"Samsung\",\n    \"quantity\": 29,\n    \"price\": 24000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get orders by customer id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/orders/customer/{{customerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Customer + orders (customer-service -> Eureka -> order-service)",
+      "item": [
+        {
+          "name": "Get customer orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/customers/{{customerId}}/orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Product Service via Gateway (NEW, MySQL)",
+      "item": [
+        {
+          "name": "Get all products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/products"
+          }
+        },
+        {
+          "name": "Save product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Samsung Galaxy Tab\",\n    \"category\": \"Computer\",\n    \"price\": 41000,\n    \"stock\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"productId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get product by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Get products by category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/products/category/Phone"
+          }
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/products/{{productId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Samsung Galaxy Tab\",\n    \"category\": \"Computer\",\n    \"price\": 39500,\n    \"stock\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. AI Q&A via Gateway (NEW, Ollama + ai_db dataset)",
+      "item": [
+        {
+          "name": "Dataset rows in ai_db",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/ai/orders"
+          }
+        },
+        {
+          "name": "Dataset rows of customer 101",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/ai/orders/customer/101"
+          }
+        },
+        {
+          "name": "Data text the AI receives",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/ai/context"
+          }
+        },
+        {
+          "name": "How many orders does customer 101 order?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ai/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"How many orders does customer 101 order?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Who orders what?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ai/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"Who orders what?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "What has customer 102 ordered?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ai/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"What has customer 102 ordered?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Who ordered a Laptop?",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/ai/ask",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"Who ordered a Laptop?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ask with GET (question in the URL)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/ai/ask?question=How many orders does customer 103 have?"
+          }
+        }
+      ]
+    }
+  ]
+}

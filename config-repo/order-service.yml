@@ -1,0 +1,9 @@
+# order-service (MongoDB)
+server:
+  port: 9090
+
+spring:
+  data:
+    mongodb:
+      # "order_db" is created automatically on the first save
+      uri: mongodb://localhost:27017/order_db

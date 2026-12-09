@@ -1,0 +1,22 @@
+# Shared by EVERY service that pulls its config from the Config Server.
+# A service's own file (e.g. customer-service.yml) overrides anything here.
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    # everything runs on one laptop, so register as "localhost"
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # /actuator/refresh re-reads the config from Git without a restart
+        include: health,info,refresh
+
+server:
+  error:
+    # show error messages (e.g. "Customer not found") in Postman
+    include-message: always

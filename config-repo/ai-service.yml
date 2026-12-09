@@ -1,0 +1,36 @@
+# ai-service (NEW in Lab 10): answers questions about orders with Ollama
+server:
+  port: 8083
+
+spring:
+  # 1 database: ai_db (MySQL), table customer_orders
+  datasource:
+    url: jdbc:mysql://localhost:3306/ai_db?createDatabaseIfNotExist=true
+    username: root
+    # sensitive property kept in Git (lab requirement) - change to YOUR MySQL password
+    password: "Melikasis2@"
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+  # Ollama runs locally: install it, then run  ollama pull llama3.2
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: llama3.2
+          # 0 = no creativity, answer only from the data
+          temperature: 0.0
+          # room for the whole orders list in the prompt
+          num-ctx: 8192
+    retry:
+      # if Ollama is down, fail fast instead of retrying for minutes
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
+
+# 1 dataset: loaded into ai_db.customer_orders the first time the service starts
+dataset:
+  location: classpath:dataset/customer_orders.csv

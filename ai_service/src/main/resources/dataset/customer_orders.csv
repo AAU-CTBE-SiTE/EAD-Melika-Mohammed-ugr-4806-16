@@ -1,0 +1,29 @@
+order_id,customer_id,customer_name,product_name,quantity,price,order_date
+1,101,Abebe Kebede,Laptop,1,55000,2026-11-02
+2,101,Abebe Kebede,Phone,2,18000,2026-11-05
+3,101,Abebe Kebede,Headphones,1,3500,2026-11-20
+4,102,Meron Tadesse,Samsung,29,24000,2026-11-03
+5,102,Meron Tadesse,Mouse,2,800,2026-11-12
+6,103,Dawit Alemu,iPhone,1,95000,2026-11-04
+7,103,Dawit Alemu,Phone Case,3,450,2026-11-04
+8,103,Dawit Alemu,Charger,2,1200,2026-11-18
+9,103,Dawit Alemu,Power Bank,1,2500,2026-11-25
+10,104,Hana Girma,Tablet,1,32000,2026-11-06
+11,104,Hana Girma,Keyboard,1,1500,2026-11-15
+12,104,Hana Girma,Earbuds,2,4200,2026-11-26
+13,105,Yonas Bekele,Smart Watch,1,12000,2026-11-07
+14,105,Yonas Bekele,Monitor,2,21000,2026-11-16
+15,105,Yonas Bekele,HDMI Cable,4,350,2026-11-16
+16,106,Selam Haile,Printer,1,17500,2026-11-08
+17,106,Selam Haile,Ink Cartridge,5,900,2026-11-22
+18,106,Selam Haile,Paper Ream,10,650,2026-11-28
+19,107,Samuel Tesfaye,Laptop,1,62000,2026-11-09
+20,107,Samuel Tesfaye,Mouse,1,800,2026-11-09
+21,107,Samuel Tesfaye,Laptop Bag,1,2200,2026-11-21
+22,108,Liya Mekonnen,Speaker,2,6500,2026-11-10
+23,108,Liya Mekonnen,Smart TV,1,48000,2026-11-27
+24,109,Kalkidan Assefa,Router,1,4800,2026-11-11
+25,109,Kalkidan Assefa,USB Flash Drive,3,600,2026-11-23
+26,110,Biruk Wolde,Camera,1,45000,2026-11-13
+27,110,Biruk Wolde,Memory Card,2,1100,2026-11-13
+28,110,Biruk Wolde,Tripod,1,3800,2026-11-24

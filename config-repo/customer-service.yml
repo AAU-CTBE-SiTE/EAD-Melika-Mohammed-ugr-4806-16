@@ -1,0 +1,19 @@
+# customer-service (MySQL). Moved to 8081 because the API Gateway now uses 8080.
+server:
+  port: 8081
+
+spring:
+  datasource:
+    # "customer_db" is created automatically if it doesn't exist
+    url: jdbc:mysql://localhost:3306/customer_db?createDatabaseIfNotExist=true
+    username: root
+    # sensitive property kept in Git (lab requirement) - change to YOUR MySQL password
+    password: "Melikasis2@"
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+# order-service is found through Eureka by this name (no host or port needed)
+order-service:
+  base-url: http://order-service

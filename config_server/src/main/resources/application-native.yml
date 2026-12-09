@@ -1,0 +1,11 @@
+# OPTIONAL - only for testing before the configs are pushed to GitHub.
+# Run the config server with the "native" profile and it reads ../config-repo
+# from your disk instead of from Git:
+#   IntelliJ: Run configuration -> Active profiles: native
+#   Maven:    mvn spring-boot:run -Dspring-boot.run.profiles=native
+spring:
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:../config-repo

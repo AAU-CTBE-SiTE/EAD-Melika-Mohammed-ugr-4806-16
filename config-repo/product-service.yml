@@ -1,0 +1,14 @@
+# product-service (NEW in Lab 10, MySQL)
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/product_db?createDatabaseIfNotExist=true
+    username: root
+    # sensitive property kept in Git (lab requirement) - change to YOUR MySQL password
+    password: "Melikasis2@"
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true

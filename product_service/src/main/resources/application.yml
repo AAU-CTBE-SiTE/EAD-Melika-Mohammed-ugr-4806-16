@@ -1,0 +1,7 @@
+# Only the name and where the Config Server is.
+# Port and MySQL settings come from Git: config-repo/product-service.yml
+spring:
+  application:
+    name: product-service
+  config:
+    import: "configserver:http://localhost:8888"
