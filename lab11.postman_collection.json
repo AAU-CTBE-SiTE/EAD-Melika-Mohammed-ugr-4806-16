@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Lab 11 - Actuator and Spring Boot Admin",
+    "description": "OrderService on 8081 (MongoDB) and the Admin Server on 8888. Run 'Save order - Macbook' before the update and delete requests: it stores the new order's id in {{orderId}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "orderUrl", "value": "http://localhost:8081" },
+    { "key": "adminUrl", "value": "http://localhost:8888" },
+    { "key": "customerUrl", "value": "http://localhost:8080" },
+    { "key": "orderId", "value": "" },
+    { "key": "customerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Orders (OrderService 8081, MongoDB)",
+      "item": [
+        {
+          "name": "Save order - Laptop",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": 101,\n    \"product\": \"Laptop\",\n    \"amount\": 99.0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Save order - Desktop",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": 102,\n    \"product\": \"Desktop\",\n    \"amount\": 89.0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Save order - Macbook",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"orderId\", body.id);",
+                  "console.log(\"Saved orderId = \" + body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": 103,\n    \"product\": \"Macbook\",\n    \"amount\": 89.0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Get all orders",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/api/orders/allorders" }
+        },
+        {
+          "name": "Get orders by customer id",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/api/orders/customer/103" }
+        },
+        {
+          "name": "Update order",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": 103,\n    \"product\": \"Macbook Pro\",\n    \"amount\": 120.0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/api/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Delete order (run last)",
+          "request": { "method": "DELETE", "header": [], "url": "{{orderUrl}}/api/orders/{{orderId}}" }
+        }
+      ]
+    },
+    {
+      "name": "2. Actuator (OrderService 8081)",
+      "item": [
+        {
+          "name": "All endpoints",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator" }
+        },
+        {
+          "name": "Info",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/info" }
+        },
+        {
+          "name": "Health",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/health" }
+        },
+        {
+          "name": "Beans",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/beans" }
+        },
+        {
+          "name": "Metrics",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/metrics" }
+        },
+        {
+          "name": "Metric - jvm.memory.used",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/metrics/jvm.memory.used" }
+        },
+        {
+          "name": "Metric - http.server.requests",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/metrics/http.server.requests" }
+        },
+        {
+          "name": "Request traces (httpexchanges)",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/httpexchanges" }
+        }
+      ]
+    },
+    {
+      "name": "3. Admin Server (8888)",
+      "item": [
+        {
+          "name": "Registered applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{adminUrl}}/applications"
+          }
+        },
+        {
+          "name": "Health",
+          "request": { "method": "GET", "header": [], "url": "{{adminUrl}}/actuator/health" }
+        },
+        {
+          "name": "Metrics",
+          "request": { "method": "GET", "header": [], "url": "{{adminUrl}}/actuator/metrics" }
+        },
+        {
+          "name": "Beans",
+          "request": { "method": "GET", "header": [], "url": "{{adminUrl}}/actuator/beans" }
+        }
+      ]
+    },
+    {
+      "name": "4. Change a log level (OrderService 8081)",
+      "item": [
+        {
+          "name": "Current level",
+          "request": { "method": "GET", "header": [], "url": "{{orderUrl}}/actuator/loggers/org.springframework.web" }
+        },
+        {
+          "name": "Set to DEBUG",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"configuredLevel\": \"DEBUG\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/actuator/loggers/org.springframework.web"
+          }
+        },
+        {
+          "name": "Back to default",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"configuredLevel\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/actuator/loggers/org.springframework.web"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Optional: customer_service (8080, MySQL)",
+      "item": [
+        {
+          "name": "Save customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"customerId\", body.id);",
+                  "console.log(\"Saved customerId = \" + body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Abebe Kebede\",\n    \"email\": \"abebe@gmail.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{customerUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Save an order for that customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"customerId\": {{customerId}},\n    \"product\": \"Phone\",\n    \"amount\": 45.0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{orderUrl}}/api/orders"
+          }
+        },
+        {
+          "name": "Customer + orders",
+          "request": { "method": "GET", "header": [], "url": "{{customerUrl}}/api/customers/{{customerId}}/orders" }
+        },
+        {
+          "name": "Health",
+          "request": { "method": "GET", "header": [], "url": "{{customerUrl}}/actuator/health" }
+        }
+      ]
+    }
+  ]
+}
