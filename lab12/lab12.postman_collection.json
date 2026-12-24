@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "Lab 12 - Spring AI",
+    "description": "Run folder 1 with only Ollama running. Run folder 2 after starting SpringAiApplication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "ollamaUrl", "value": "http://localhost:11434" },
+    { "key": "appUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "1. Ollama without Spring",
+      "item": [
+        {
+          "name": "Installed models",
+          "request": { "method": "GET", "url": "{{ollamaUrl}}/api/tags" }
+        },
+        {
+          "name": "Ask the model directly",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"model\": \"llama3.2\",\n    \"prompt\": \"What is Spring Boot? Answer in one sentence.\",\n    \"stream\": false\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{ollamaUrl}}/api/generate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Spring AI endpoint",
+      "item": [
+        {
+          "name": "Chat (POST)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"What is dependency injection?\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{appUrl}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "Chat (GET)",
+          "request": { "method": "GET", "url": "{{appUrl}}/api/ai/chat?message=What is Spring Boot?" }
+        },
+        {
+          "name": "Empty message (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{appUrl}}/api/ai/chat"
+          }
+        }
+      ]
+    }
+  ]
+}
